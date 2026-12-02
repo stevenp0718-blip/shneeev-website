@@ -1,5 +1,12 @@
 [
   {
+    "title": "You Don&#39;t Need a $150 Mouse | ATK F1 V3 Ultimate+",
+    "url": "https://www.youtube.com/watch?v=FnSADR6AmRQ",
+    "thumbnail": "https://i.ytimg.com/vi/FnSADR6AmRQ/maxresdefault.jpg",
+    "published": "2026-12-01T23:46:32Z",
+    "duration": "9:32"
+  },
+  {
     "title": "Finalmouse Just Changed the SLX",
     "url": "https://www.youtube.com/watch?v=Fl5eWITcw7U",
     "thumbnail": "https://i.ytimg.com/vi/Fl5eWITcw7U/maxresdefault.jpg",
@@ -14,16 +21,6 @@
     "duration": "12:04",
     "reviewPath": "reviews/atk-phantom/",
     "verdict": "pass",
-    "contentType": "review"
-  },
-  {
-    "title": "SteelSeries Sensei Pro Mini | $180 FOR WHAT?",
-    "url": "https://www.youtube.com/watch?v=zyDYB-IEIJs",
-    "thumbnail": "https://i.ytimg.com/vi/zyDYB-IEIJs/maxresdefault.jpg",
-    "published": "2026-10-26T13:09:06Z",
-    "duration": "13:12",
-    "reviewPath": "reviews/steelseries-sensei-pro-mini/",
-    "verdict": "fail",
     "contentType": "review"
   }
 ]
