@@ -1,0 +1,56 @@
+name: Repair two Discord alert titles
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Edit existing embeds only
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          node <<'NODE'
+          const { validWebhook, discordTitle } = require('./scripts/sendDiscordNotification');
+          const webhook = process.env.DISCORD_WEBHOOK_URL;
+          if (!validWebhook(webhook)) throw new Error('Webhook unavailable or invalid');
+          async function repair(id) {
+            const url = new URL(webhook);
+            url.pathname += '/messages/' + id;
+            url.search = '';
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Read failed: HTTP ' + response.status);
+            const message = await response.json();
+            if (message.id !== id || message.channel_id !== '1536613616726450239' || !message.embeds?.length) {
+              throw new Error('Unexpected message or channel');
+            }
+            const embeds = message.embeds.map(({title, url, color, image, timestamp, footer}) =>
+              ({title: discordTitle(title), url, color, image: image && {url: image.url}, timestamp,
+                footer: footer && {text: footer.text}}));
+            if (embeds.every((embed, i) => embed.title === message.embeds[i].title)) {
+              console.log(id + ': no encoded title found');
+              return;
+            }
+            const edited = await fetch(url, {
+              method: 'PATCH',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({embeds, allowed_mentions: {parse: []}})
+            });
+            if (!edited.ok) throw new Error('Edit failed: HTTP ' + edited.status);
+            const result = await edited.json();
+            if (!embeds.every((embed, i) => embed.title === result.embeds?.[i]?.title)) {
+              throw new Error('Discord did not return the expected title');
+            }
+            console.log(id + ': corrected and verified');
+          }
+          (async () => {
+            for (const id of ['1574889561799266409', '1577549024267862037']) {
+              try { await repair(id); }
+              catch (error) { console.error(id + ': ' + error.message); process.exitCode = 1; }
+            }
+          })();
+          NODE
