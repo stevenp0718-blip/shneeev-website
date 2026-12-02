@@ -6,6 +6,17 @@ const videosPath = path.join(root, "videos.json");
 const notifiedPath = path.join(root, "discord-notified-videos.json");
 const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
 
+function discordTitle(title) {
+    const named = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
+    return title.replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (entity, key) => {
+        key = key.toLowerCase();
+        if (key[0] !== "#") return named[key];
+        const value = key[1] === "x" ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+        return value > 0 && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)
+            ? String.fromCodePoint(value) : entity;
+    });
+}
+
 function videoId(url) {
     try {
         const parsed = new URL(url);
@@ -86,4 +97,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { videoId, validWebhook };
+module.exports = { videoId, validWebhook, discordTitle };

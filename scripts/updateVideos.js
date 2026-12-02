@@ -1,5 +1,6 @@
 const fs = require("fs");
 const { google } = require("googleapis");
+const { discordTitle } = require("./sendDiscordNotification");
 const {
     createOrUpdateReviewPage,
     parseReviewDescription
@@ -54,7 +55,7 @@ async function updateVideos() {
         const reviewData = parseReviewDescription(details?.snippet?.description);
         const listData = parseListDescription(details?.snippet?.description);
         const videoRecord = {
-            title: video.snippet.title,
+            title: details?.snippet?.title ?? discordTitle(video.snippet.title),
             url: `https://www.youtube.com/watch?v=${videoId}`,
             thumbnail:
                 video.snippet.thumbnails.maxres?.url ||
