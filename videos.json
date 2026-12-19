@@ -1,5 +1,15 @@
 [
   {
+    "title": "ONE OF THE BEST GLASSPADS | Midori Sojourn",
+    "url": "https://www.youtube.com/watch?v=xjXM3qYqR58",
+    "thumbnail": "https://i.ytimg.com/vi/xjXM3qYqR58/maxresdefault.jpg",
+    "published": "2026-12-19T11:46:46Z",
+    "duration": "8:54",
+    "reviewPath": "reviews/one-of-the-best-glasspads/",
+    "verdict": "pass",
+    "contentType": "review"
+  },
+  {
     "title": "You Don't Need a $150 Mouse | ATK F1 V3 Ultimate+",
     "url": "https://www.youtube.com/watch?v=FnSADR6AmRQ",
     "thumbnail": "https://i.ytimg.com/vi/FnSADR6AmRQ/maxresdefault.jpg",
@@ -12,15 +22,5 @@
     "thumbnail": "https://i.ytimg.com/vi/Fl5eWITcw7U/maxresdefault.jpg",
     "published": "2026-11-24T20:46:39Z",
     "duration": "6:22"
-  },
-  {
-    "title": "ATK Phantom | $100 Finalmouse ULX Alternative?",
-    "url": "https://www.youtube.com/watch?v=qnFmAXXi2gs",
-    "thumbnail": "https://i.ytimg.com/vi/qnFmAXXi2gs/maxresdefault.jpg",
-    "published": "2026-11-03T02:57:09Z",
-    "duration": "12:04",
-    "reviewPath": "reviews/atk-phantom/",
-    "verdict": "pass",
-    "contentType": "review"
   }
 ]
