@@ -4,11 +4,13 @@ on:
   workflow_dispatch:
 
   schedule:
-    - cron: "*/5 * * * *"
+    # Cloudflare's shneeev-video-scheduler is the primary five-minute trigger.
+    # Keep a staggered hourly GitHub schedule as a fallback.
+    - cron: "17 * * * *"
 
 concurrency:
   group: update-youtube-videos
-  # Never cancel an active update when the next five-minute check begins.
+  # Never cancel an active update when another check begins.
   # Cancelling here could leave the website, email, and Discord steps unfinished.
   cancel-in-progress: false
 
