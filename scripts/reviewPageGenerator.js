@@ -75,7 +75,7 @@ function parseReviewDescription(description = "") {
         }
     }
 
-    const missing = ["productUrl", "verdict", "included", "shortVerdict"]
+    const missing = ["productUrl", "verdict", "shortVerdict"]
         .filter(key => !fields[key]);
     if (missing.length) {
         console.warn(`Review block ignored; missing: ${missing.join(", ")}.`);
@@ -92,6 +92,10 @@ function parseReviewDescription(description = "") {
         console.warn("Review block ignored; Verdict must be PASS or FAIL.");
         return null;
     }
+
+    // Read from the whole description, so the page never claims "no commission"
+    // for a video that says a discount code earns one.
+    fields.earnsCommission = /\b(?:may|might|will)\s+earn\b[^.\r\n]*\bcommission|\busing my code\b/i.test(description);
 
     return fields;
 }
@@ -257,7 +261,7 @@ allowfullscreen></iframe>
 <h2>Specs and box contents</h2>
 <dl>
 ${specificationRows}
-<div><dt>Included extras</dt><dd>${escapeHtml(data.included)}</dd></div>
+${data.included ? `<div><dt>Included extras</dt><dd>${escapeHtml(data.included)}</dd></div>` : ""}
 </dl>
 <p class="reviewSource">
 Product information:
@@ -269,7 +273,9 @@ Product information:
 <div class="reviewSideCard">
 <div class="reviewPrice"><span>${data.price ? "LISTED PRICE" : "CURRENT PRICE"}</span>${priceMarkup}</div>
 <a class="reviewBuyLink" href="${escapeAttribute(data.productUrl)}" target="_blank" rel="noopener noreferrer">View official product page &nearr;</a>
-<small>No affiliate link. I receive no commission or payment if you purchase through this link.</small>
+<small>${data.earnsCommission
+    ? "I have a discount code for this brand and may earn a commission when it is used. Details are in the video description."
+    : "No affiliate link. I receive no commission or payment if you purchase through this link."}</small>
 </div>
 </aside>
 </section>
@@ -331,6 +337,7 @@ function escapeAttribute(value) {
 
 module.exports = {
     AUTO_MARKER,
+    renderReviewPage,
     createOrUpdateReviewPage,
     parseReviewDescription,
     slugify

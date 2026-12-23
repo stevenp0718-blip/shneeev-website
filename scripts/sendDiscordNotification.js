@@ -5,6 +5,8 @@ const root = path.join(__dirname, "..");
 const videosPath = path.join(root, "videos.json");
 const notifiedPath = path.join(root, "discord-notified-videos.json");
 const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+// Never ping everyone about an old video that reappears in videos.json.
+const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 function discordTitle(title) {
     const named = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
@@ -65,8 +67,7 @@ async function announce(video) {
 
 async function main() {
     if (!webhookUrl) {
-        console.log("Discord webhook is unavailable; skipping upload announcement.");
-        return;
+        throw new Error("Discord webhook is unavailable; no announcement was sent.");
     }
     if (!validWebhook(webhookUrl)) {
         throw new Error("DISCORD_WEBHOOK_URL is not a valid discord.com webhook URL.");
@@ -84,6 +85,7 @@ async function main() {
     for (const video of [...videos].reverse()) {
         const id = videoId(video.url);
         if (!id || notified.has(id)) continue;
+        if (Date.now() - new Date(video.published).getTime() > MAX_AGE_MS) continue;
         await announce(video);
         notified.add(id);
         fs.writeFileSync(notifiedPath, `${JSON.stringify([...notified], null, 2)}\n`);
@@ -97,4 +99,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { videoId, validWebhook, discordTitle };
+module.exports = { videoId, validWebhook, discordTitle, main };

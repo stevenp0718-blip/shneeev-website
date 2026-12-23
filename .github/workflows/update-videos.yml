@@ -20,7 +20,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -52,19 +52,7 @@ jobs:
             sleep 20
           done
 
-      - name: Announce new full-length videos in Discord
-        continue-on-error: true
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: node scripts/sendDiscordNotification.js
-
-      - name: Notify subscribers about new reviews
-        continue-on-error: true
-        env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          RESEND_SEGMENT_ID: ${{ secrets.RESEND_SEGMENT_ID }}
-        run: node scripts/sendReviewNotification.js
-
+      # Publish pages first, so alerts never point to a page that is not there.
       - name: Commit updated videos and generated content pages
         run: |
           # Attribute generated commits to the repository owner so the
@@ -72,10 +60,48 @@ jobs:
           git config user.name "stevenp0718-blip"
           git config user.email "310882355+stevenp0718-blip@users.noreply.github.com"
 
-          git add videos.json reviews.json reviews lists notified-videos.json discord-notified-videos.json
+          git add videos.json reviews.json reviews lists
 
           if ! git diff --cached --quiet; then
             git commit -m "Auto update latest videos"
             git pull --rebase origin main
             git push origin main
           fi
+
+      - name: Announce new full-length videos in Discord
+        id: discord
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: node scripts/sendDiscordNotification.js
+
+      - name: Email subscribers about new full-length videos
+        id: email
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_SEGMENT_ID: ${{ secrets.RESEND_SEGMENT_ID }}
+        run: node scripts/sendReviewNotification.js
+
+      # This record is what stops repeat alerts, so try hard to save it.
+      - name: Record which alerts were sent
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git add notified-videos.json discord-notified-videos.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record sent video alerts"
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin main; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::Alerts were sent but could not be recorded."
+          exit 1
+
+      # Without this a broken alert would still look like a success.
+      - name: Report failed alerts
+        if: steps.discord.outcome == 'failure' || steps.email.outcome == 'failure'
+        run: |
+          echo "::error::Discord: ${{ steps.discord.outcome }}, email: ${{ steps.email.outcome }}. It will retry on the next check."
+          exit 1
