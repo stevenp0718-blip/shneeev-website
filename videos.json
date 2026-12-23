@@ -14,7 +14,10 @@
     "url": "https://www.youtube.com/watch?v=FnSADR6AmRQ",
     "thumbnail": "https://i.ytimg.com/vi/FnSADR6AmRQ/maxresdefault.jpg",
     "published": "2026-12-01T23:46:32Z",
-    "duration": "9:32"
+    "duration": "9:32",
+    "reviewPath": "reviews/you-don-t-need-a-150-mouse/",
+    "verdict": "pass",
+    "contentType": "review"
   },
   {
     "title": "Finalmouse Just Changed the SLX",
