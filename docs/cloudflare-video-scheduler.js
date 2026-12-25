@@ -10,8 +10,8 @@ export default {
     const last = (await runsResponse.json()).workflow_runs[0];
     if (last && last.status !== 'completed') { console.log('Sync already pending'); return; }
     const elapsed = last ? Date.now() - Date.parse(last.created_at) : Infinity;
-    // Thirty-minute fallback catches edits, late feed updates and Shorts without excess API usage.
-    let shouldDispatch = elapsed >= 30 * 60 * 1000;
+    // Ten-minute fallback catches edits, late feed updates and Shorts without excess API usage.
+    let shouldDispatch = elapsed >= 10 * 60 * 1000;
     if (!shouldDispatch && elapsed >= 4 * 60 * 1000) {
       try {
         const feed = await fetch('https://www.youtube.com/feeds/videos.xml?channel_id=UCJuA9lf14Cg8sxqkx-a4n8g');
@@ -20,7 +20,7 @@ export default {
         const dates = [...xml.matchAll(/<published>([^<]+)<\/published>/g)].map(m => Date.parse(m[1])).filter(Number.isFinite);
         if (!dates.length) throw new Error('Feed unavailable');
         shouldDispatch = Math.max(...dates) > Date.parse(last.created_at);
-      } catch (error) { console.warn('Upload feed unavailable; 30-minute fallback remains active'); }
+      } catch (error) { console.warn('Upload feed unavailable; 10-minute fallback remains active'); }
     }
     if (!shouldDispatch) { console.log('No new upload; skipped'); return; }
     const response = await fetch(BASE + '/dispatches', { method: 'POST', headers, body: JSON.stringify({ ref: 'main' }) });
