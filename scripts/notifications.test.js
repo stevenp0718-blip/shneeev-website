@@ -96,6 +96,7 @@ async function testEmails() {
     assert(plain.includes("https://www.youtube.com/watch?v=videoBBBBBB") && !plain.includes("Scale"));
     assert(review.includes("https://shneeev.com/reviews/a/") && review.includes("PASS"));
     assert(first.sent.every(item => item.html.includes("{{{RESEND_UNSUBSCRIBE_URL}}}")));
+    assert(first.sent.every(item => !/undefined|#65d88f|border-radius/.test(item.html)), "Emails must keep the website look.");
 
     const again = await run("sendReviewNotification.js", { videos, notified: first.saved, respond: { page, send: () => ok } });
     assert.strictEqual(again.sent.length, 0, "Nobody may be emailed twice.");

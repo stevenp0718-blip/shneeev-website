@@ -2,7 +2,7 @@
   "name": "shneeev-website",
   "private": true,
   "scripts": {
-    "test": "node scripts/listPageGenerator.test.js && node scripts/notifications.test.js"
+    "test": "node scripts/listPageGenerator.test.js && node scripts/notifications.test.js && node scripts/videoFeed.test.js"
   },
   "dependencies": {
     "googleapis": "^144.0.0"

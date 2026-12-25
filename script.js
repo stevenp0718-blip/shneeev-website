@@ -146,28 +146,46 @@ function setupNewsletterTypingPrompt() {
     window.setTimeout(animate, 550);
 }
 
+// The live feed can briefly fail, so fall back to the copy published with the site.
+async function fetchFeed(type) {
+    const urls = [
+        `/api/feed?type=${type}&v=${Date.now()}`,
+        `/${type}.json?v=${Date.now()}`
+    ];
+    for (const url of urls) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+            const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+            if (response.ok) {
+                const feed = await response.json();
+                if (Array.isArray(feed)) return feed;
+            }
+        } catch {
+            // Try the next copy.
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+    throw new Error(`The ${type} feed is unavailable.`);
+}
+
 function getReviewCatalog() {
     if (!reviewCatalogPromise) {
-        reviewCatalogPromise = fetch(`/api/feed?type=reviews&v=${Date.now()}`, {
-            cache: "no-store"
-        })
-            .then(response => {
-                if (!response.ok) throw new Error(`Review request failed: ${response.status}`);
-                return response.json();
-            });
+        reviewCatalogPromise = fetchFeed("reviews").catch(error => {
+            reviewCatalogPromise = undefined;
+            throw error;
+        });
     }
     return reviewCatalogPromise;
 }
 
 function getVideoFeed() {
     if (!videoFeedPromise) {
-        videoFeedPromise = fetch(`/api/feed?type=videos&v=${Date.now()}`, {
-            cache: "no-store"
-        })
-            .then(response => {
-                if (!response.ok) throw new Error(`Video request failed: ${response.status}`);
-                return response.json();
-            });
+        videoFeedPromise = fetchFeed("videos").catch(error => {
+            videoFeedPromise = undefined;
+            throw error;
+        });
     }
     return videoFeedPromise;
 }
@@ -469,9 +487,11 @@ async function loadYouTubeVideos() {
         container.innerHTML = `
             <div class="reviewError" role="status">
                 <span>Videos are taking a little longer than expected.</span>
-                <button type="button" onclick="loadYouTubeVideos()">Try again</button>
+                <button type="button">Try again</button>
             </div>
         `;
+        // An inline onclick is blocked by the site's Content-Security-Policy.
+        container.querySelector(".reviewError button").addEventListener("click", loadYouTubeVideos);
     }
 }
 
