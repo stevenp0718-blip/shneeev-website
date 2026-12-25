@@ -4,13 +4,13 @@ Read this before changing anything. This repo is public and the site is served f
 
 ## What happens after a video upload
 
-1. The Cloudflare Worker `shneeev-video-scheduler` wakes every 5 minutes. It starts the GitHub workflow when the YouTube feed shows a new upload, or when 30 minutes have passed since the last run. It is edited in the Cloudflare dashboard, not here; `docs/cloudflare-video-scheduler.js` is only a reference copy.
+1. The Cloudflare Worker `shneeev-video-scheduler` wakes every 5 minutes. It starts the GitHub workflow when the YouTube feed shows a new upload, or when 10 minutes have passed since the last run. It is edited in the Cloudflare dashboard, not here; `docs/cloudflare-video-scheduler.js` is only a reference copy.
 2. `.github/workflows/update-videos.yml` runs. GitHub's own schedule is only a backup and is often hours late.
-3. `scripts/updateVideos.js` finds the 3 newest public videos longer than 3 minutes and writes `videos.json` and `reviews.json`.
+3. `scripts/updateVideos.js` reads the channel's uploads playlist (not search, which would use up the YouTube quota at this pace), finds the 3 newest public videos longer than 3 minutes and writes `videos.json` and `reviews.json`.
 4. If the description has a review or ranked-list block, it also builds a page in `reviews/` or `lists/`.
 5. The changes are pushed to `main`, and Cloudflare Pages publishes them.
 6. `scripts/sendDiscordNotification.js` posts the @everyone alert through a webhook.
-7. `scripts/sendReviewNotification.js` emails confirmed subscribers through Resend. It links to the page if there is one, otherwise to YouTube.
+7. `scripts/sendReviewNotification.js` emails confirmed subscribers through Resend. It links to the page if there is one, otherwise to YouTube. The email look is in `emailHtml` there; keep it matching `publication.css`.
 8. The sent lists are saved, so nobody is alerted twice.
 
 The NEW badge is worked out in `script.js` and lasts 7 days.
@@ -24,7 +24,7 @@ The NEW badge is worked out in `script.js` and lasts 7 days.
 - **Page addresses come from the video title.** Renaming a recent review video creates a second page.
 - **Pages without the `AUTO-GENERATED` comment** were edited by hand and are never overwritten.
 - **Commission wording:** if a description says a code may earn a commission, the page says so too. Keep that true.
-- `functions/api/feed.js` reads `videos.json` and `reviews.json` from `main` on GitHub, so the repo must stay public with that name.
+- `functions/api/feed.js` reads `videos.json` and `reviews.json` from `main` on GitHub, so the repo must stay public with that name. If it fails, `script.js` uses the copy published with the site.
 
 ## Newsletter signup
 
