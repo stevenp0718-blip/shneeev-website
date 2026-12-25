@@ -38,12 +38,46 @@ function pendingVideos(videos, notified, now = Date.now()) {
 function describe(video, pageReady = true) {
     const hasPage = Boolean(video.reviewPath) && pageReady;
     if (hasPage && video.contentType === "ranked-list") {
-        return { kind: "guide", heading: "NEW GUIDE", button: "Read the Full Guide", link: `${SITE}/${video.reviewPath}` };
+        return { kind: "guide", heading: "New guide", button: "Read the full guide", link: `${SITE}/${video.reviewPath}` };
     }
     if (hasPage) {
-        return { kind: "review", heading: "NEW REVIEW", button: "Read the Full Review", link: `${SITE}/${video.reviewPath}` };
+        return { kind: "review", heading: "New review", button: "Read the full review", link: `${SITE}/${video.reviewPath}` };
     }
-    return { kind: "video", heading: "NEW VIDEO", button: "Watch the Video", link: video.url };
+    return { kind: "video", heading: "New video", button: "Watch the video", link: video.url };
+}
+
+// Same look as the website (publication.css): charcoal, off-white, plain Arial,
+// square corners and underlined links. Email apps need the styles inline.
+function emailHtml({ heading, title, url, button, verdictMarkup, thumbnail }) {
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>${title}</title>
+</head>
+<body style="margin:0;padding:0;background:#181818">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#181818" style="background:#181818">
+<tr><td align="center" style="padding:0 10px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#101010" style="max-width:620px;background:#101010;color:#f0eee8;font-family:Arial,Helvetica,sans-serif;font-weight:400;text-align:left">
+<tr><td align="center" style="padding:28px 26px 22px;border-bottom:1px solid #41413f">
+<a href="${SITE}/" style="color:#f0eee8;font-size:26px;line-height:1.1;text-decoration:none">shneeev</a>
+<div style="margin-top:5px;color:#aaa8a1;font-size:12px;line-height:1.4">Equipment Reviews</div>
+</td></tr>
+<tr><td style="padding:32px 26px 38px">
+<p style="margin:0 0 12px;color:#aaa8a1;font-size:14px;line-height:1.5">${heading}</p>
+<h1 style="margin:0 0 24px;color:#f0eee8;font-size:34px;line-height:1.15;font-weight:400">${title}</h1>
+<a href="${url}" style="color:#f0eee8"><img src="${thumbnail}" alt="" width="568" style="display:block;width:100%;height:auto;border:0;margin:0 0 24px"></a>
+${verdictMarkup}
+<p style="margin:0"><a href="${url}" style="display:inline-block;padding:0 0 4px;border-bottom:1px solid #f0eee8;color:#f0eee8;font-size:16px;line-height:1.5;text-decoration:none">${button}</a></p>
+</td></tr>
+<tr><td style="padding:22px 26px 30px;border-top:1px solid #41413f;color:#aaa8a1;font-size:13px;line-height:1.6">You received this because you confirmed review alerts at shneeev.com. <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#f0eee8;text-decoration:underline">Unsubscribe</a></td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
 }
 
 function buildBroadcast(video, segmentId, pageReady = true) {
@@ -52,7 +86,7 @@ function buildBroadcast(video, segmentId, pageReady = true) {
     const url = escapeHtml(link);
     const verdict = { pass: "PASS", fail: "FAIL" }[video.verdict];
     const verdictMarkup = kind === "review" && verdict
-        ? `<p style="color:#9cab9f;font-size:18px">SHNEEEV Scale: <strong style="color:#f5f8f6">${verdict}</strong></p>`
+        ? `<p style="margin:0 0 24px;padding:16px 0;border-top:1px solid #41413f;border-bottom:1px solid #41413f;color:#aaa8a1;font-size:16px;line-height:1.5">shneeev Scale: <span style="color:#f0eee8">${verdict}</span></p>`
         : "";
 
     return {
@@ -64,7 +98,7 @@ function buildBroadcast(video, segmentId, pageReady = true) {
         name: `New ${kind}: ${video.title}`.slice(0, 70),
         subject: `New SHNEEEV ${kind}: ${video.title}`,
         send: true,
-        html: `<!doctype html><html><body style="margin:0;background:#07110b;color:#f5f8f6;font-family:Arial,sans-serif"><div style="max-width:620px;margin:auto;padding:42px 22px"><p style="color:#6fe39a;font-weight:800;letter-spacing:.18em">${heading}</p><a href="${url}"><img src="${escapeHtml(video.thumbnail)}" alt="" width="620" style="display:block;width:100%;border-radius:18px"></a><h1 style="font-size:34px;line-height:1.1">${title}</h1>${verdictMarkup}<p style="margin:30px 0"><a href="${url}" style="display:inline-block;background:#65d88f;color:#07110b;padding:15px 22px;border-radius:999px;font-weight:700;text-decoration:none">${button}</a></p><p style="color:#78877d;font-size:13px;line-height:1.6">You received this because you confirmed review alerts at shneeev.com. <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#9ee6b7">Unsubscribe</a></p></div></body></html>`
+        html: emailHtml({ heading, title, url, button, verdictMarkup, thumbnail: escapeHtml(video.thumbnail) })
     };
 }
 
