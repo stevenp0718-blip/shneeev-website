@@ -1,6 +1,5 @@
 const fs = require("fs");
 const { google } = require("googleapis");
-const { discordTitle } = require("./sendDiscordNotification");
 const {
     createOrUpdateReviewPage,
     parseReviewDescription
@@ -12,10 +11,12 @@ const {
 
 const API_KEY = process.env.YOUTUBE_API_KEY;
 const CHANNEL_ID = "UCJuA9lf14Cg8sxqkx-a4n8g";
+// Every channel has an uploads playlist whose ID is the channel ID with UU instead of UC.
+const UPLOADS_PLAYLIST_ID = CHANNEL_ID.replace(/^UC/, "UU");
 const MAX_RESULTS = 3;
 const SHORTS_MAX_SECONDS = 180;
-const SEARCH_PAGE_SIZE = 50;
-const MAX_SEARCH_PAGES = 5;
+const PAGE_SIZE = 50;
+const MAX_PAGES = 5;
 
 async function updateVideos() {
     if (!API_KEY) {
@@ -27,7 +28,9 @@ async function updateVideos() {
         auth: API_KEY
     });
 
-    const { searchResults, videoDetails } = await findLatestLongFormVideos(youtube);
+    const latestVideos = await findLatestLongFormVideos(youtube);
+    // Never replace the homepage list with an empty one.
+    if (!latestVideos.length) throw new Error("YouTube returned no full-length videos.");
 
     const existingVideos = fs.existsSync("videos.json")
         ? JSON.parse(fs.readFileSync("videos.json", "utf8"))
@@ -48,14 +51,13 @@ async function updateVideos() {
             ])
     );
 
-    const videos = searchResults.map(video => {
-        const videoId = video.id.videoId;
+    const videos = latestVideos.map(video => {
+        const videoId = video.id;
         const metadata = reviewMetadata.get(videoId);
-        const details = videoDetails.get(videoId);
-        const reviewData = parseReviewDescription(details?.snippet?.description);
-        const listData = parseListDescription(details?.snippet?.description);
+        const reviewData = parseReviewDescription(video.snippet.description);
+        const listData = parseListDescription(video.snippet.description);
         const videoRecord = {
-            title: details?.snippet?.title ?? discordTitle(video.snippet.title),
+            title: video.snippet.title,
             url: `https://www.youtube.com/watch?v=${videoId}`,
             thumbnail:
                 video.snippet.thumbnails.maxres?.url ||
@@ -63,7 +65,7 @@ async function updateVideos() {
                 video.snippet.thumbnails.medium?.url ||
                 video.snippet.thumbnails.default?.url,
             published: video.snippet.publishedAt,
-            duration: formatDuration(details?.contentDetails?.duration)
+            duration: formatDuration(video.contentDetails?.duration)
         };
         const generatedReviewPath = reviewData
             ? createOrUpdateReviewPage(videoRecord, reviewData)
@@ -119,44 +121,34 @@ async function updateVideos() {
     console.log(`Updated ${videos.length} homepage videos and ${reviews.length} searchable reviews.`);
 }
 
+// Reads the uploads playlist instead of search: new videos appear sooner and it
+// costs about 2 quota units per run instead of over 100.
 async function findLatestLongFormVideos(youtube) {
-    const searchResults = [];
-    const videoDetails = new Map();
-    const seenIds = new Set();
+    const found = new Map();
     let pageToken;
 
-    for (let page = 0; page < MAX_SEARCH_PAGES && searchResults.length < MAX_RESULTS; page += 1) {
-        const response = await youtube.search.list({
-            part: ["snippet"],
-            channelId: CHANNEL_ID,
-            order: "date",
-            maxResults: SEARCH_PAGE_SIZE,
-            pageToken,
-            type: ["video"]
+    for (let page = 0; page < MAX_PAGES && found.size < MAX_RESULTS; page += 1) {
+        const response = await youtube.playlistItems.list({
+            part: ["contentDetails"],
+            playlistId: UPLOADS_PLAYLIST_ID,
+            maxResults: PAGE_SIZE,
+            pageToken
         });
+        const ids = (response.data.items || [])
+            .map(item => item.contentDetails?.videoId)
+            .filter(Boolean);
 
-        const candidates = (response.data.items || []).filter(video => {
-            const videoId = video.id?.videoId;
-            if (!videoId || seenIds.has(videoId)) return false;
-            seenIds.add(videoId);
-            return video.snippet?.liveBroadcastContent === "none";
-        });
-
-        if (candidates.length) {
+        if (ids.length) {
             const detailsResponse = await youtube.videos.list({
-                part: ["contentDetails", "snippet"],
-                id: candidates.map(video => video.id.videoId)
+                part: ["contentDetails", "snippet", "status"],
+                id: ids
             });
 
-            for (const details of detailsResponse.data.items || []) {
-                videoDetails.set(details.id, details);
-            }
-
-            for (const video of candidates) {
-                const details = videoDetails.get(video.id.videoId);
-                if (durationInSeconds(details?.contentDetails?.duration) <= SHORTS_MAX_SECONDS) continue;
-                searchResults.push(video);
-                if (searchResults.length === MAX_RESULTS) break;
+            for (const video of detailsResponse.data.items || []) {
+                if (video.status?.privacyStatus !== "public") continue;
+                if (video.snippet?.liveBroadcastContent !== "none") continue;
+                if (durationInSeconds(video.contentDetails?.duration) <= SHORTS_MAX_SECONDS) continue;
+                found.set(video.id, video);
             }
         }
 
@@ -164,11 +156,13 @@ async function findLatestLongFormVideos(youtube) {
         if (!pageToken) break;
     }
 
-    if (searchResults.length < MAX_RESULTS) {
-        console.warn(`Only found ${searchResults.length} long-form videos after searching ${MAX_SEARCH_PAGES} pages.`);
+    if (found.size < MAX_RESULTS) {
+        console.warn(`Only found ${found.size} long-form videos after checking ${MAX_PAGES} pages.`);
     }
 
-    return { searchResults, videoDetails };
+    return [...found.values()]
+        .sort((a, b) => new Date(b.snippet.publishedAt) - new Date(a.snippet.publishedAt))
+        .slice(0, MAX_RESULTS);
 }
 
 function formatDuration(isoDuration) {
@@ -190,7 +184,11 @@ function durationInSeconds(isoDuration) {
     return hours * 3600 + minutes * 60 + seconds;
 }
 
-updateVideos().catch(error => {
-    console.error(error);
-    process.exit(1);
-});
+if (require.main === module) {
+    updateVideos().catch(error => {
+        console.error(error);
+        process.exit(1);
+    });
+}
+
+module.exports = { findLatestLongFormVideos };
