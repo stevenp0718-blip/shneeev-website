@@ -1,5 +1,15 @@
 [
   {
+    "title": "The $70 Superlight 2C | ATK A9 Mini+",
+    "url": "https://www.youtube.com/watch?v=T9dumF0k8Mw",
+    "thumbnail": "https://i.ytimg.com/vi/T9dumF0k8Mw/maxresdefault.jpg",
+    "published": "2026-12-25T16:37:14Z",
+    "duration": "8:18",
+    "reviewPath": "reviews/the-70-superlight-2c/",
+    "verdict": "pass",
+    "contentType": "review"
+  },
+  {
     "title": "A FASTER GLSSWRKS ZOFIA? | Midori Sojourn",
     "url": "https://www.youtube.com/watch?v=xjXM3qYqR58",
     "thumbnail": "https://i.ytimg.com/vi/xjXM3qYqR58/maxresdefault.jpg",
@@ -18,12 +28,5 @@
     "reviewPath": "reviews/you-don-t-need-a-150-mouse/",
     "verdict": "pass",
     "contentType": "review"
-  },
-  {
-    "title": "Finalmouse Just Changed the SLX",
-    "url": "https://www.youtube.com/watch?v=Fl5eWITcw7U",
-    "thumbnail": "https://i.ytimg.com/vi/Fl5eWITcw7U/maxresdefault.jpg",
-    "published": "2026-11-24T20:46:39Z",
-    "duration": "6:22"
   }
 ]
