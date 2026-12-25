@@ -24,6 +24,7 @@ The NEW badge is worked out in `script.js` and lasts 7 days.
 - **Page addresses come from the video title.** Renaming a recent review video creates a second page.
 - **Pages without the `AUTO-GENERATED` comment** were edited by hand and are never overwritten.
 - **Commission wording:** if a description says a code may earn a commission, the page says so too. Keep that true.
+- **Changing `script.js`:** also change its `?v=` number in `index.html`. Browsers keep the old copy for up to 4 hours otherwise.
 - `functions/api/feed.js` reads `videos.json` and `reviews.json` from `main` on GitHub, so the repo must stay public with that name. If it fails, `script.js` uses the copy published with the site.
 
 ## Newsletter signup
