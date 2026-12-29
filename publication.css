@@ -359,8 +359,12 @@ footer{padding:35px 72px;border-top:1px solid var(--pub-rule)}
     .about,.reviews,.setup,.business,.newsletter,footer{padding-inline:42px}
     .reviewPage,.searchPage,.rankedPage{padding-inline:42px}
     .newsletter{grid-template-columns:1fr}
+    .rankedHero{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:620px){
+    .rankedItem{grid-template-columns:minmax(0,1fr)}
+    .rankedNumber{justify-self:start}
+    .footerRight{flex-wrap:wrap;gap:12px 24px}
     header nav,header.scrolled nav{width:min(100% - 32px,1040px);gap:15px 12px}
     .brand{margin-bottom:3px}
     .brand img{width:42px;height:42px}
@@ -383,6 +387,13 @@ footer{padding:35px 72px;border-top:1px solid var(--pub-rule)}
     .reviewHero h1{font-size:clamp(2.4rem,10vw,3.7rem)}
     .businessImage img{height:190px}
     .businessContent{padding-top:25px}
+}
+
+@media(max-width:350px){
+    .rankedHero h1{font-size:2.4rem}
+    .rankedItem p{overflow-wrap:anywhere}
+    .newsletter .cf-turnstile{margin-inline:-26px}
+    .footerSocials{grid-template-columns:repeat(2,76px);justify-content:center}
 }
 
 /* Plain typography across the site, including generated review pages. */
