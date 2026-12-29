@@ -146,7 +146,10 @@ function formatDate(value) {
 }
 
 function escapeHtml(value) {
-    const element = document.createElement("div");
-    element.textContent = String(value || "");
-    return element.innerHTML;
+    return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }

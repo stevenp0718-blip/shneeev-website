@@ -18,20 +18,16 @@ export async function onRequestPost({ request, env }) {
         if (!isValidEmail(email)) {
             return json({ error: "Please enter a valid email address." }, 400);
         }
-        if (!turnstileToken) {
+        if (typeof turnstileToken !== "string" || !turnstileToken || turnstileToken.length > 2048) {
             return json({ error: "Please complete the security check." }, 400);
         }
 
         const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-        const ipHash = await sha256(ip);
+        const ipHash = await sha256(network(ip));
         const emailHash = await sha256(email);
-        if (!(await allowAttempt(env.NEWSLETTER_KV, `rate:ip:${ipHash}`, 5, 600))) {
-            return json({ error: "Too many attempts. Please wait ten minutes and try again." }, 429);
-        }
-        if (!(await allowAttempt(env.NEWSLETTER_KV, `rate:email:${emailHash}`, 3, 86400))) {
-            return json({ error: "A confirmation was already sent. Please check your inbox." }, 429);
-        }
 
+        // The bot check comes first: nothing is stored or counted for requests that fail it,
+        // so nobody can use up the daily storage limit or block someone else's address.
         const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -42,8 +38,15 @@ export async function onRequestPost({ request, env }) {
             })
         }).then((response) => response.json());
 
-        if (!verification.success) {
+        if (!verification.success || (verification.hostname && !ALLOWED_HOSTS.has(verification.hostname))) {
             return json({ error: "The security check expired. Please try again." }, 400);
+        }
+
+        if (!(await allowAttempt(env.NEWSLETTER_KV, `rate:ip:${ipHash}`, 5, 600))) {
+            return json({ error: "Too many attempts. Please wait ten minutes and try again." }, 429);
+        }
+        if (!(await allowAttempt(env.NEWSLETTER_KV, `rate:email:${await sha256(inbox(email))}`, 3, 86400))) {
+            return json({ error: "A confirmation was already sent. Please check your inbox." }, 429);
         }
 
         const existingToken = await env.NEWSLETTER_KV.get(`pending:${emailHash}`);
@@ -96,8 +99,29 @@ function json(body, status = 200) {
     return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 }
 
+// Only plain addresses. Characters such as < > , ; " would let "x<someone@example.com>"
+// count as a new address every time and so get around the limit per inbox.
 function isValidEmail(email) {
-    return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    return email.length <= 254
+        && /^[^\s@<>()[\]\\,;:"\x00-\x1f\x7f]{1,64}@(?:[^\s@<>()[\]\\,;:"._-][^\s@<>()[\]\\,;:"._]*\.)+[^\s@<>()[\]\\,;:"._-]{2,}$/.test(email);
+}
+
+// name+anything@ reaches the same inbox, so it shares one limit.
+function inbox(email) {
+    return email.replace(/\+[^@]*@/, "@");
+}
+
+// One home connection has a whole IPv6 /64, so count that as one visitor.
+function network(ip) {
+    if (!ip.includes(":")) return ip;
+    const [head, tail] = ip.split("::");
+    const parts = head ? head.split(":") : [];
+    if (tail !== undefined) {
+        const end = tail ? tail.split(":") : [];
+        while (parts.length + end.length < 8) parts.push("0");
+        parts.push(...end);
+    }
+    return parts.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, "")).join(":");
 }
 
 async function allowAttempt(kv, key, maximum, ttl) {

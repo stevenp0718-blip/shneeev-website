@@ -1,5 +1,4 @@
 const fs = require("fs");
-const { google } = require("googleapis");
 const {
     createOrUpdateReviewPage,
     parseReviewDescription
@@ -18,15 +17,30 @@ const SHORTS_MAX_SECONDS = 180;
 const PAGE_SIZE = 50;
 const MAX_PAGES = 5;
 
+// The two YouTube reads this needs, without any outside package: packages would run
+// in the same job that may publish the site. Errors never contain the key.
+function youtubeApi(key) {
+    const list = resource => async params => {
+        const query = new URLSearchParams();
+        for (const [name, value] of Object.entries(params)) {
+            if (value !== undefined) query.set(name, [].concat(value).join(","));
+        }
+        const response = await fetch(`https://www.googleapis.com/youtube/v3/${resource}?${query}`, {
+            headers: { "X-Goog-Api-Key": key },
+            signal: AbortSignal.timeout(30000)
+        });
+        if (!response.ok) throw new Error(`YouTube ${resource} failed: HTTP ${response.status}`);
+        return { data: await response.json() };
+    };
+    return { playlistItems: { list: list("playlistItems") }, videos: { list: list("videos") } };
+}
+
 async function updateVideos() {
     if (!API_KEY) {
         throw new Error("Missing YOUTUBE_API_KEY secret.");
     }
 
-    const youtube = google.youtube({
-        version: "v3",
-        auth: API_KEY
-    });
+    const youtube = youtubeApi(API_KEY);
 
     const latestVideos = await findLatestLongFormVideos(youtube);
     // Never replace the homepage list with an empty one.
@@ -191,4 +205,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { findLatestLongFormVideos };
+module.exports = { findLatestLongFormVideos, youtubeApi };
