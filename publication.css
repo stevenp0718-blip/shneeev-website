@@ -260,7 +260,7 @@ header nav,header.scrolled nav{
 .brand img{width:54px;height:54px;border-radius:0}
 .brand h3{font-size:1.65rem;line-height:1;letter-spacing:.045em}
 .brand span{margin-top:5px;font-size:.72rem;letter-spacing:.07em}
-header nav ul{justify-content:flex-start;flex-wrap:wrap;gap:8px 20px;margin:0}
+header nav ul{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px 20px;margin:0}
 header nav ul a{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em}
 .reviewSearch{width:190px;min-width:0;margin:0}
 .navActions{display:flex;align-items:center;gap:17px;margin:0}
