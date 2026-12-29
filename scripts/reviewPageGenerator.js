@@ -181,6 +181,7 @@ function renderReviewPage(video, data, productName, reviewPath) {
 <ul>
 <li><a href="../../#setup">Setup</a></li>
 <li><a href="../../#reviews">Reviews</a></li>
+<li><a href="https://status.shneeev.com/" rel="noopener">Servers</a></li>
 <li><a href="../../#contact">Contact</a></li>
 </ul>
 <form class="reviewSearch" role="search" action="/search/" method="get">
