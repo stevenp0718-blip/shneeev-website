@@ -385,9 +385,12 @@ function formatDate(published) {
 }
 
 function escapeHtml(value = "") {
-    const node = document.createElement("div");
-    node.textContent = value;
-    return node.innerHTML;
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
 function safeExternalUrl(value, allowedHosts) {

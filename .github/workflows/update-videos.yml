@@ -24,15 +24,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
-
-      - name: Install dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
 
       - name: Generate videos.json with retries
         env:
@@ -54,6 +51,7 @@ jobs:
 
       # Publish pages first, so alerts never point to a page that is not there.
       - name: Commit updated videos and generated content pages
+        if: github.ref == 'refs/heads/main'
         run: |
           # Attribute generated commits to the repository owner so the
           # Cloudflare Git integration treats them as production deploys.
