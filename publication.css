@@ -391,6 +391,8 @@ footer{padding:35px 72px;border-top:1px solid var(--pub-rule)}
 
 @media(max-width:350px){
     .rankedHero h1{font-size:2.4rem}
+    .rankedItem p{overflow-wrap:anywhere}
+    .newsletter .cf-turnstile{margin-inline:-26px}
     .footerSocials{grid-template-columns:repeat(2,76px);justify-content:center}
 }
 
