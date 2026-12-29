@@ -198,7 +198,7 @@ function renderReviewPage(video, data, productName, reviewPath) {
 <dialog class="searchDialog" aria-labelledby="search-dialog-title">
 <button class="searchDialogClose" type="button" aria-label="Close search results">&times;</button>
 <div class="searchDialogPortrait">
-<img src="../../assets/profile-480.webp" alt="shneeev" width="480" height="720" loading="lazy">
+<img src="../../assets/mascot-portrait.png" alt="shneeev mascot" width="256" height="256" loading="lazy">
 </div>
 <div class="searchDialogContent">
 <p class="searchDialogLabel">NOT REVIEWED YET</p>
