@@ -1,0 +1,18 @@
+/* Game servers on the main page: rows like "Recent reviews", a little smaller. */
+.servers{width:min(1040px,calc(100% - 48px));margin-inline:auto;padding:52px 72px;border-top:1px solid var(--pub-rule);background:#101010}
+.servers .sectionHeader{display:block;padding:0 0 18px;border-bottom:1px solid var(--pub-rule)}
+.servers .sectionHeader p{margin:8px 0 0;color:var(--pub-muted);font-size:.92rem;line-height:1.55;text-transform:none}
+.serverList{min-height:900px}.serverList.ready{min-height:0}
+.serverRow{display:grid;grid-template-columns:minmax(180px,30%) minmax(0,1fr);gap:26px;align-items:center;padding:20px 0;border-bottom:1px solid var(--pub-rule)}
+.serverPic{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0e0e0e}
+.serverPic img{display:block;width:100%;height:100%;object-fit:cover}
+.serverPic span{position:absolute;left:10px;top:10px;padding:7px 9px;background:rgba(205,205,205,.92);color:#0d0d0d;font-size:.68rem;line-height:1}
+.serverRow.down .serverPic img{filter:grayscale(1) brightness(.55)}.serverRow.down .serverPic span{background:rgba(6,6,6,.78);color:#d1cfc9}
+.serverRow h3{font-size:clamp(1.25rem,2.1vw,1.7rem);line-height:1.2;overflow-wrap:anywhere}
+.serverRow p{margin:7px 0 0;color:var(--pub-muted);font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
+.serverLinks{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px}
+.serverLinks a,.serverLinks button,.serversMore{padding:0 0 3px;border:0;border-bottom:1px solid currentColor;border-radius:0;background:none;color:var(--pub-paper);font-size:.84rem;line-height:1.6;text-decoration:none;cursor:pointer}
+.serverLinks a:hover,.serverLinks button:hover,.serversMore:hover{opacity:.68}
+.serversMore{display:inline-block;margin-top:26px}.serverNote{padding:26px 0}
+@media(max-width:900px){.servers{padding-inline:42px}.navActions{gap:12px}.navActions .adminLogin{display:inline-flex!important}}
+@media(max-width:620px){.servers{width:min(100% - 20px,1040px);padding:38px 26px}.serverRow{grid-template-columns:1fr;gap:12px;padding:22px 0}.serverList{min-height:1500px}}

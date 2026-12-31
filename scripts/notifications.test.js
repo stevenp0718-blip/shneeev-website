@@ -27,7 +27,7 @@ function testReviewParsing() {
     const plainHtml = renderReviewPage(video("aaaaaaaaaaa"), plain, "Mouse", "reviews/mouse/");
     assert(!plainHtml.includes("Included extras</dt>"));
     assert(!plainHtml.includes("undefined"));
-    assert(plainHtml.includes("https://status.shneeev.com/"), "Review pages must keep the Servers link.");
+    assert(plainHtml.includes("../../#servers"), "Review pages must keep the Servers link.");
     assert(plainHtml.includes("I receive no commission"));
 
     const paid = parseReviewDescription(block("CODE: SHNEEEV (5% OFF)\nUsing my code helps support the channel. I may earn a commission on qualifying purchases."));

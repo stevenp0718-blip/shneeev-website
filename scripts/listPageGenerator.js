@@ -133,7 +133,7 @@ ${link}
 </div>
 <header><nav>
 <a class="brand" href="../../"><img alt="shneeev mascot" decoding="async" height="256" src="../../assets/mascot-glow.png" width="256"><div><h3>shneeev</h3><span>Equipment Reviews</span></div></a>
-<ul><li><a href="../../#setup">Setup</a></li><li><a href="../../#reviews">Reviews</a></li><li><a href="https://status.shneeev.com/" rel="noopener">Servers</a></li><li><a href="../../#contact">Contact</a></li></ul>
+<ul><li><a href="../../#setup">Setup</a></li><li><a href="../../#reviews">Reviews</a></li><li><a href="../../#servers">Servers</a></li><li><a href="../../#contact">Contact</a></li></ul>
 <form class="reviewSearch" role="search" action="/search/" method="get">
 <label class="srOnly" for="review-search">Search published reviews and guides</label>
 <button class="reviewSearchIcon" type="submit" aria-label="Search reviews and guides">&#8981;</button>
